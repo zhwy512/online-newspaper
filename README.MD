@@ -153,6 +153,18 @@ mysql -u your_username -p < database_query.sql
 npm start
 ```
 
+6. Run tests
+```bash
+# Run unit tests
+npm test
+
+# Run tests in watch mode
+npm run test:watch
+
+# Run tests with code coverage
+npm run test:coverage
+```
+
 ## Implementation Status
 
 ### Completed Features

@@ -5,7 +5,9 @@
 	"main": "server.js",
 	"scripts": {
 		"start": "nodemon ./src/server.js",
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "node --test \"test/**/*.test.js\" --test-force-exit",
+		"test:watch": "node --test \"test/**/*.test.js\" --watch",
+		"test:coverage": "node --test \"test/**/*.test.js\" --experimental-test-coverage --test-force-exit"
 	},
 	"keywords": [],
 	"author": "",

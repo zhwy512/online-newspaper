@@ -7,4 +7,5 @@ jobs:
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     with:
+      target_dir: "."
       max_loops: 6
