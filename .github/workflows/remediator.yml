@@ -1,0 +1,10 @@
+name: 🧪 Test Reusable Workflow
+on:
+  workflow_dispatch:
+jobs:
+  auto-heal:
+    uses: hefaetus/hefaetus-remediator/.github/workflows/remediate.yml@main
+    secrets:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    with:
+      max_loops: 6
