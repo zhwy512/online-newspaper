@@ -18,7 +18,7 @@ router.post("/login", defaultController.postLogin);
 router.get("/logout", defaultController.getLogout);
 
 router.get("/forget", function (req, res) {
-	res.render("vwLogin/Forget", { layout: "layouts/login.main.ejs" });
+	res.render("vwLogin/forget", { layout: "layouts/login.main.ejs" });
 });
 
 router.get("/OTP", function (req, res) {
