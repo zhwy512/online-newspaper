@@ -171,12 +171,11 @@ export default {
 	},
 
 	async findRelatedArticles(articleId, categoryId, limit = 5) {
-		// First get all tags for the current article
 		const articleTags = await db("articletags").where("article_id", articleId).pluck("tag_id");
+		const hasTags = articleTags && articleTags.length > 0;
 
-		// Get articles from same category and articles with same tags
-		const relatedByCategoryAndTags = await db("articles")
-			.distinct(
+		const query = db("articles")
+			.select(
 				"articles.article_id",
 				"articles.title",
 				"articles.abstract",
@@ -191,39 +190,34 @@ export default {
 			.where("articles.status", "published")
 			.whereNot("articles.article_id", articleId)
 			.where(function () {
-				// Articles from same category
-				this.where("articles.category_id", categoryId)
-					// OR articles with same tags
-					.orWhereExists(function () {
+				this.where("articles.category_id", categoryId);
+				if (hasTags) {
+					this.orWhereExists(function () {
 						this.select("*").from("articletags").whereRaw("articletags.article_id = articles.article_id").whereIn("articletags.tag_id", articleTags);
 					});
+				}
 			})
 			.leftJoin("categories", "articles.category_id", "categories.category_id")
-			.leftJoin("users as writers", "articles.writer_id", "writers.user_id")
-			// Prioritize articles that match both category and tags
-			.orderByRaw(
+			.leftJoin("users as writers", "articles.writer_id", "writers.user_id");
+
+		if (hasTags) {
+			query.orderByRaw(
 				`
-            CASE 
-                WHEN articles.category_id = ? AND EXISTS (
-                    SELECT 1 FROM articletags 
-                    WHERE articletags.article_id = articles.article_id 
-                    AND articletags.tag_id IN (${articleTags.join(",")})
-                ) THEN 1
-                WHEN articles.category_id = ? THEN 2
-                ELSE 3
-            END
-        `,
-				[categoryId, categoryId]
-			)
-			.orderBy("articles.published_date", "desc")
-			.limit(limit);
+				CASE 
+					WHEN articles.category_id = ? AND EXISTS (
+						SELECT 1 FROM articletags 
+						WHERE articletags.article_id = articles.article_id 
+						AND articletags.tag_id IN (${articleTags.map(() => "?").join(",")})
+					) THEN 1
+					WHEN articles.category_id = ? THEN 2
+					ELSE 3
+				END
+				`,
+				[categoryId, ...articleTags, categoryId]
+			);
+		}
 
-		/// Articles matching both category and tags appear first
-		/// Articles matching only category appear second
-		/// Articles matching only tags appear last
-		/// Within each group, newer articles appear first
-
-		return relatedByCategoryAndTags;
+		return await query.orderBy("articles.published_date", "desc").limit(limit);
 	},
 
 	getArticlesByStatus(editorId, status) {
@@ -290,7 +284,7 @@ export default {
 
 	addComment(commentData) {
 		return db("comments").insert(commentData);
-  },
+	},
 
 	findByWriterIdAndStatus(writer_id, status) {
 		return db("articles")
@@ -301,8 +295,8 @@ export default {
 			.leftJoin("users as editors", "articles.editor_id", "editors.user_id")
 			.select("articles.*", "categories.category_name", "writers.full_name as writer_fullname", "editors.full_name as editor_fullname")
 			.orderBy("articles.published_date", "desc");
-  },
-  
+	},
+
 	search(query, is_premium = false) {
 		return db("articles")
 			.where((builder) => {
@@ -325,8 +319,8 @@ export default {
 	},
 
 	publishArticle(articleId) {
-		const currentDate = new Date().toISOString().slice(0, 19).replace('T', ' ');
-		console.log('Executing query to publish article:', articleId, currentDate);		
+		const currentDate = new Date().toISOString().slice(0, 19).replace("T", " ");
+		console.log("Executing query to publish article:", articleId, currentDate);
 		return db("articles")
 			.where("article_id", articleId)
 			.update({
@@ -334,6 +328,5 @@ export default {
 				published_date: currentDate,
 			})
 			.then(() => true);
-	}
-	
+	},
 };
