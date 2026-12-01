@@ -39,7 +39,7 @@ app.use(setLocalCategories);
 // Dùng session để lưu trạng thái đăng nhập
 app.use(
 	session({
-		secret: process.env.SESSION_SECRET,
+		secret: process.env.SESSION_SECRET || "demo_secret_2026",
 		resave: false,
 		saveUninitialized: true,
 		cookie: {
@@ -74,6 +74,7 @@ app.use("/admin", isAuth, isAdmin, adminRoutes);
 // Protected routes - no specific role required
 app.use("/profile", isAuth, profileRoute);
 
-app.listen(process.env.PORT, function (req, res) {
-	console.log(`Listening on ${process.env.HOST_NAME}:${process.env.PORT}`);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, "0.0.0.0", function () {
+	console.log(`Server is running on port ${PORT}`);
 });

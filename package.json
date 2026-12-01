@@ -4,7 +4,8 @@
 	"version": "1.0.0",
 	"main": "server.js",
 	"scripts": {
-		"start": "nodemon ./src/server.js",
+		"start": "node ./src/server.js",
+		"dev": "nodemon ./src/server.js",
 		"test": "node --test \"test/**/*.test.js\" --test-force-exit",
 		"test:watch": "node --test \"test/**/*.test.js\" --watch",
 		"test:coverage": "node --test \"test/**/*.test.js\" --experimental-test-coverage --test-force-exit"
