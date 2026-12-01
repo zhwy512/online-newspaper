@@ -52,8 +52,11 @@ export default {
 			const pwd = await bcrypt.hash(password, +process.env.PASSWORD_ROUND);
 
 			// Check xem username và email có tồn tại không
-			const usedUsername = false; // Placeholder
-			const usedEmail = false; // Placeholder
+			const existingUserByUsername = await userService.findByUsername(username);
+			const existingUserByEmail = await userService.findByEmail(email);
+
+			const usedUsername = !!existingUserByUsername;
+			const usedEmail = !!existingUserByEmail;
 
 			if (usedUsername) {
 				return res.status(400).render("vwLogin/register", {
