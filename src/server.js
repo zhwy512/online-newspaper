@@ -36,6 +36,8 @@ app.use("/api", apiRoutes);
 // Quang: Middleware to set category variable - using direct DB access for better performance
 app.use(setLocalCategories);
 
+app.set("trust proxy", 1);
+
 // Dùng session để lưu trạng thái đăng nhập
 app.use(
 	session({
